@@ -104,3 +104,19 @@ int isDuplicate(Event events[], int count, Event newEvent) {
 
     return 0;
 }
+
+int addEvent(Event buffer[], int *count, Event event) {
+    if (isDuplicate(buffer, *count, event)) {
+        return 0;
+    }
+
+    if (*count >= BUFFER_SIZE) {
+        return -1;
+    }
+
+    buffer[*count] = event;
+    (*count)++;
+
+    return 1;
+}
+
