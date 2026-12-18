@@ -120,3 +120,23 @@ int addEvent(Event buffer[], int *count, Event event) {
     return 1;
 }
 
+void archiveEvents(Event buffer[], int *bufferCount,
+                   Event archive[], int *archiveCount) {
+    int threshold = (int)(BUFFER_SIZE * ARCHIVE_THRESHOLD);
+
+    if (*bufferCount < threshold) {
+        return;
+    }
+
+    if (*archiveCount + *bufferCount > ARCHIVE_SIZE) {
+        return;
+    }
+
+    memcpy(&archive[*archiveCount], buffer,
+           *bufferCount * sizeof(Event));
+
+    *archiveCount += *bufferCount;
+    *bufferCount = 0;
+}
+
+
