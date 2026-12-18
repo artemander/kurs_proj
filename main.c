@@ -15,8 +15,6 @@ typedef struct {
     int failures;
 } Event;
 
-// Объявления функций
-
 int inputEvent(Event *event);
 int isDuplicate(Event events[], int count, Event newEvent);
 int addEvent(Event buffer[], int *count, Event event);
@@ -30,5 +28,3 @@ void printStatistics(int received, int duplicates, int archived);
 int main(void) {
     return 0;
 }
-
-// Определения функций
