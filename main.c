@@ -27,6 +27,7 @@ int findMaxBuilds(Event archive[], int count);
 void sortArchive(Event archive[], int count);
 void printEvents(Event events[], int count);
 void printStatistics(int received, int duplicates, int archived);
+int findMaxBuilds(Event events[], int count);
 
 int main(void) {
 #ifdef _WIN32
@@ -35,19 +36,6 @@ int main(void) {
 #endif
 
     Event event;
-
-    Event testEvents[2] = {
-        {14, 35, "server-01", 120, 3},
-        {15, 20, "server-02", 150, 5}
-    };
-
-    Event testEvent = {16, 10, "server-01", 120, 7};
-
-    if (isDuplicate(testEvents, 2, testEvent)) {
-        printf("Найден дубликат.\n");
-    } else {
-        printf("Дубликат не найден.\n");
-    }
 
     printf("Введите событие в формате час:минута node builds failures:\n");
 
@@ -139,4 +127,19 @@ void archiveEvents(Event buffer[], int *bufferCount,
     *bufferCount = 0;
 }
 
+int findMaxBuilds(Event events[], int count) {
+    if (count == 0) {
+        return -1;
+    }
+
+    int maxIndex = 0;
+
+    for (int i = 1; i < count; i++) {
+        if (events[i].builds > events[maxIndex].builds) {
+            maxIndex = i;
+        }
+    }
+
+    return maxIndex;
+}
 
