@@ -127,7 +127,7 @@ int main(void) {
     }
 
     return 0;
-}у
+}
 
 int inputEvent(Event *event) {
     char line[256];
