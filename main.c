@@ -36,6 +36,19 @@ int main(void) {
 
     Event event;
 
+    Event testEvents[2] = {
+        {14, 35, "server-01", 120, 3},
+        {15, 20, "server-02", 150, 5}
+    };
+
+    Event testEvent = {16, 10, "server-01", 120, 7};
+
+    if (isDuplicate(testEvents, 2, testEvent)) {
+        printf("Найден дубликат.\n");
+    } else {
+        printf("Дубликат не найден.\n");
+    }
+
     printf("Введите событие в формате час:минута node builds failures:\n");
 
     if (inputEvent(&event)) {
@@ -79,4 +92,15 @@ int inputEvent(Event *event) {
         }
 
     return 1;
+}
+
+int isDuplicate(Event events[], int count, Event newEvent) {
+    for (int i = 0; i < count; i++) {
+        if (strcmp(events[i].node, newEvent.node) == 0 &&
+            events[i].builds == newEvent.builds) {
+            return 1;
+            }
+    }
+
+    return 0;
 }
