@@ -25,8 +25,10 @@ typedef struct {
 } Statistics;
 
 int inputEvent(Event *event);
-int isDuplicate(Event events[], int count, Event newEvent);
-int addEvent(Event buffer[], int *count, Event event);
+int isDuplicate(Event buffer[], int bufferCount,
+                Event archive[], int archiveCount, Event newEvent);
+int addEvent(Event buffer[], int *count,
+             Event archive[], int archiveCount, Event event);
 void archiveEvents(Event buffer[], int *bufferCount,
                    Event archive[], int *archiveCount);
 int findMaxBuilds(Event events[], int count);
@@ -35,6 +37,7 @@ void printStatistics(Statistics stats);
 void flushBuffer(Event buffer[], int *bufferCount,
                  Event archive[], int *archiveCount);
 void printEvents(Event events[], int count);
+
 
 
 int main(void) {
@@ -72,7 +75,7 @@ int main(void) {
 
         stats.received++;
 
-        int result = addEvent(buffer, &bufferCount, event);
+        int result = addEvent(buffer, &bufferCount, archive, archiveCount, event);
 
         if (result == 0) {
             stats.duplicates++;
@@ -160,10 +163,18 @@ int inputEvent(Event *event) {
     return 1;
 }
 
-int isDuplicate(Event events[], int count, Event newEvent) {
-    for (int i = 0; i < count; i++) {
-        if (strcmp(events[i].node, newEvent.node) == 0 &&
-            events[i].builds == newEvent.builds) {
+int isDuplicate(Event buffer[], int bufferCount,
+                Event archive[], int archiveCount, Event newEvent) {
+    for (int i = 0; i < bufferCount; i++) {
+        if (strcmp(buffer[i].node, newEvent.node) == 0 &&
+            buffer[i].builds == newEvent.builds) {
+            return 1;
+            }
+    }
+
+    for (int i = 0; i < archiveCount; i++) {
+        if (strcmp(archive[i].node, newEvent.node) == 0 &&
+            archive[i].builds == newEvent.builds) {
             return 1;
             }
     }
@@ -171,8 +182,9 @@ int isDuplicate(Event events[], int count, Event newEvent) {
     return 0;
 }
 
-int addEvent(Event buffer[], int *count, Event event) {
-    if (isDuplicate(buffer, *count, event)) {
+int addEvent(Event buffer[], int *count,
+             Event archive[], int archiveCount, Event event) {
+    if (isDuplicate(buffer, *count, archive, archiveCount, event)) {
         return 0;
     }
 
