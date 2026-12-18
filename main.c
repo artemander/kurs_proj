@@ -18,6 +18,12 @@ typedef struct {
     int failures;
 } Event;
 
+typedef struct {
+    int received;
+    int duplicates;
+    int archived;
+} Statistics;
+
 int inputEvent(Event *event);
 int isDuplicate(Event events[], int count, Event newEvent);
 int addEvent(Event buffer[], int *count, Event event);
@@ -26,9 +32,9 @@ void archiveEvents(Event buffer[], int *bufferCount,
 int findMaxBuilds(Event archive[], int count);
 void sortArchive(Event archive[], int count);
 void printEvents(Event events[], int count);
-void printStatistics(int received, int duplicates, int archived);
 int findMaxBuilds(Event events[], int count);
 void sortEvents(Event events[], int count);
+void printStatistics(Statistics stats);
 
 int main(void) {
 #ifdef _WIN32
@@ -154,5 +160,12 @@ void sortEvents(Event events[], int count) {
             }
         }
     }
+}
+
+void printStatistics(Statistics stats) {
+    printf("\nСтатистика событий:\n");
+    printf("Получено событий: %d\n", stats.received);
+    printf("Отброшено дубликатов: %d\n", stats.duplicates);
+    printf("Записано в архив: %d\n", stats.archived);
 }
 
