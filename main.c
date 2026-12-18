@@ -141,7 +141,7 @@ int inputEvent(Event *event) {
         return -1;
     }
 
-    int result = sscanf(line, "%d:%d %49s %d %d %c",
+    int result = scanf(line, "%d:%d %49s %d %d %c",
                         &event->h,
                         &event->m,
                         event->node,
