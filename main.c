@@ -58,8 +58,15 @@ int main(void) {
     while (1) {
         printf("Введите событие: ");
 
-        if (!inputEvent(&event)) {
+        int inputResult = inputEvent(&event);
+
+        if (inputResult == -1) {
             break;
+        }
+
+        if (inputResult == 0) {
+            printf("Ошибка ввода. Проверьте формат и значения события.\n");
+            continue;
         }
 
         stats.received++;
@@ -122,7 +129,11 @@ int inputEvent(Event *event) {
     char extra;
 
     if (fgets(line, sizeof(line), stdin) == NULL) {
-        return 0;
+        return -1;
+    }
+
+    if (strcmp(line, "exit\n") == 0 || strcmp(line, "exit") == 0) {
+        return -1;
     }
 
     int result = sscanf(line, "%d:%d %49s %d %d %c",
