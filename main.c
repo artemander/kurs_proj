@@ -36,6 +36,7 @@ void flushBuffer(Event buffer[], int *bufferCount,
                  Event archive[], int *archiveCount);
 void printEvents(Event events[], int count);
 
+
 int main(void) {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -53,7 +54,7 @@ int main(void) {
     Event event;
 
     printf("Введите события в формате час:минута node builds failures.\n");
-    printf("Для завершения ввода нажмите Ctrl+Z, затем Enter.\n\n");
+    printf("Для завершения ввода введите exit.\n\n");
 
     while (1) {
         printf("Введите событие: ");
@@ -92,8 +93,9 @@ int main(void) {
 
         stats.archived += archiveCount - previousArchiveCount;
 
-        if (archiveCount > previousArchiveCount) {
-            printf("Выполнена архивация событий.\n");
+        if (archiveCount == ARCHIVE_SIZE) {
+            printf("Архив заполнен. Дальнейшая обработка остановлена.\n");
+            break;
         }
     }
 
@@ -192,15 +194,27 @@ void archiveEvents(Event buffer[], int *bufferCount,
         return;
     }
 
-    if (*archiveCount + *bufferCount > ARCHIVE_SIZE) {
+    int available = ARCHIVE_SIZE - *archiveCount;
+
+    if (available <= 0) {
         return;
     }
 
-    memcpy(&archive[*archiveCount], buffer,
-           *bufferCount * sizeof(Event));
+    int transferCount = *bufferCount;
 
-    *archiveCount += *bufferCount;
-    *bufferCount = 0;
+    if (transferCount > available) {
+        transferCount = available;
+    }
+
+    memcpy(&archive[*archiveCount], buffer,
+           transferCount * sizeof(Event));
+
+    *archiveCount += transferCount;
+
+    *bufferCount -= transferCount;
+
+    memmove(buffer, &buffer[transferCount],
+            *bufferCount * sizeof(Event));
 }
 
 void flushBuffer(Event buffer[], int *bufferCount,
@@ -209,15 +223,27 @@ void flushBuffer(Event buffer[], int *bufferCount,
         return;
     }
 
-    if (*archiveCount + *bufferCount > ARCHIVE_SIZE) {
+    int available = ARCHIVE_SIZE - *archiveCount;
+
+    if (available <= 0) {
         return;
     }
 
-    memcpy(&archive[*archiveCount], buffer,
-           *bufferCount * sizeof(Event));
+    int transferCount = *bufferCount;
 
-    *archiveCount += *bufferCount;
-    *bufferCount = 0;
+    if (transferCount > available) {
+        transferCount = available;
+    }
+
+    memcpy(&archive[*archiveCount], buffer,
+           transferCount * sizeof(Event));
+
+    *archiveCount += transferCount;
+
+    *bufferCount -= transferCount;
+
+    memmove(buffer, &buffer[transferCount],
+            *bufferCount * sizeof(Event));
 }
 
 int findMaxBuilds(Event events[], int count) {
