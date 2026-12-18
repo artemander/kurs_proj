@@ -28,6 +28,7 @@ void sortArchive(Event archive[], int count);
 void printEvents(Event events[], int count);
 void printStatistics(int received, int duplicates, int archived);
 int findMaxBuilds(Event events[], int count);
+void sortEvents(Event events[], int count);
 
 int main(void) {
 #ifdef _WIN32
@@ -141,5 +142,17 @@ int findMaxBuilds(Event events[], int count) {
     }
 
     return maxIndex;
+}
+
+void sortEvents(Event events[], int count) {
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = 0; j < count - i - 1; j++) {
+            if (events[j].builds > events[j + 1].builds) {
+                Event temp = events[j];
+                events[j] = events[j + 1];
+                events[j + 1] = temp;
+            }
+        }
+    }
 }
 
