@@ -34,6 +34,7 @@ void sortEvents(Event events[], int count);
 void printStatistics(Statistics stats);
 void flushBuffer(Event buffer[], int *bufferCount,
                  Event archive[], int *archiveCount);
+void printEvents(Event events[], int count);
 
 int main(void) {
 #ifdef _WIN32
@@ -100,6 +101,18 @@ int main(void) {
     printf("\nТекущее состояние хранилища:\n");
     printf("Событий в буфере: %d\n", bufferCount);
     printf("Событий в архиве: %d\n", archiveCount);
+
+    if (archiveCount > 0) {
+        int maxIndex = findMaxBuilds(archive, archiveCount);
+
+        printf("\nСобытие с максимальным количеством сборок:\n");
+        printEvents(&archive[maxIndex], 1);
+
+        sortEvents(archive, archiveCount);
+
+        printf("\nАрхив после сортировки по количеству сборок:\n");
+        printEvents(archive, archiveCount);
+    }
 
     return 0;
 }
@@ -221,6 +234,17 @@ void sortEvents(Event events[], int count) {
                 events[j + 1] = temp;
             }
         }
+    }
+}
+
+void printEvents(Event events[], int count) {
+    for (int i = 0; i < count; i++) {
+        printf("%02d:%02d | %s | Сборки: %d | Ошибки: %d\n",
+               events[i].h,
+               events[i].m,
+               events[i].node,
+               events[i].builds,
+               events[i].failures);
     }
 }
 
