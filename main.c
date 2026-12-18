@@ -29,12 +29,11 @@ int isDuplicate(Event events[], int count, Event newEvent);
 int addEvent(Event buffer[], int *count, Event event);
 void archiveEvents(Event buffer[], int *bufferCount,
                    Event archive[], int *archiveCount);
-int findMaxBuilds(Event archive[], int count);
-void sortArchive(Event archive[], int count);
-void printEvents(Event events[], int count);
 int findMaxBuilds(Event events[], int count);
 void sortEvents(Event events[], int count);
 void printStatistics(Statistics stats);
+void flushBuffer(Event buffer[], int *bufferCount,
+                 Event archive[], int *archiveCount);
 
 int main(void) {
 #ifdef _WIN32
@@ -42,19 +41,65 @@ int main(void) {
     SetConsoleCP(CP_UTF8);
 #endif
 
+    Event buffer[BUFFER_SIZE];
+    Event archive[ARCHIVE_SIZE];
+
+    int bufferCount = 0;
+    int archiveCount = 0;
+
+    Statistics stats = {0, 0, 0};
+
     Event event;
 
-    printf("Введите событие в формате час:минута node builds failures:\n");
+    printf("Введите события в формате час:минута node builds failures.\n");
+    printf("Для завершения ввода нажмите Ctrl+Z, затем Enter.\n\n");
 
-    if (inputEvent(&event)) {
-        printf("\nСобытие успешно принято:\n");
-        printf("Время: %02d:%02d\n", event.h, event.m);
-        printf("Узел: %s\n", event.node);
-        printf("Сборки: %d\n", event.builds);
-        printf("Ошибки: %d\n", event.failures);
-    } else {
-        printf("Ошибка ввода события.\n");
+    while (1) {
+        printf("Введите событие: ");
+
+        if (!inputEvent(&event)) {
+            break;
+        }
+
+        stats.received++;
+
+        int result = addEvent(buffer, &bufferCount, event);
+
+        if (result == 0) {
+            stats.duplicates++;
+            printf("Событие отклонено: обнаружен дубликат.\n");
+            continue;
+        }
+
+        if (result == -1) {
+            printf("Ошибка: буфер заполнен.\n");
+            break;
+        }
+
+        printf("Событие успешно добавлено.\n");
+
+        int previousArchiveCount = archiveCount;
+
+        archiveEvents(buffer, &bufferCount, archive, &archiveCount);
+
+        stats.archived += archiveCount - previousArchiveCount;
+
+        if (archiveCount > previousArchiveCount) {
+            printf("Выполнена архивация событий.\n");
+        }
     }
+
+    int previousArchiveCount = archiveCount;
+
+    flushBuffer(buffer, &bufferCount, archive, &archiveCount);
+
+    stats.archived += archiveCount - previousArchiveCount;
+
+    printStatistics(stats);
+
+    printf("\nТекущее состояние хранилища:\n");
+    printf("Событий в буфере: %d\n", bufferCount);
+    printf("Событий в архиве: %d\n", archiveCount);
 
     return 0;
 }
@@ -120,6 +165,23 @@ void archiveEvents(Event buffer[], int *bufferCount,
     int threshold = (int)(BUFFER_SIZE * ARCHIVE_THRESHOLD);
 
     if (*bufferCount < threshold) {
+        return;
+    }
+
+    if (*archiveCount + *bufferCount > ARCHIVE_SIZE) {
+        return;
+    }
+
+    memcpy(&archive[*archiveCount], buffer,
+           *bufferCount * sizeof(Event));
+
+    *archiveCount += *bufferCount;
+    *bufferCount = 0;
+}
+
+void flushBuffer(Event buffer[], int *bufferCount,
+                 Event archive[], int *archiveCount) {
+    if (*bufferCount == 0) {
         return;
     }
 
